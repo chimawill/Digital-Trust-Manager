@@ -1,0 +1,295 @@
+# Decentralized AI Model Trust Registry
+A comprehensive smart contract system built on the Stacks blockchain that establishes trust and verification for AI models through a decentralized network of authorized validators. This registry provides transparency, reputation tracking, and quality assurance for AI systems deployed on the blockchain.
+
+##  Table of Contents
+- [Overview](#overview)
+- [Features](#features)
+- [Architecture](#architecture)
+- [Getting Started](#getting-started)
+- [Core Functions](#core-functions)
+- [Data Structures](#data-structures)
+- [Usage Examples](#usage-examples)
+- [Administrative Functions](#administrative-functions)
+- [Read-Only Functions](#read-only-functions)
+- [Error Codes](#error-codes)
+- [Testing](#testing)
+- [Contributing](#contributing)
+- [License](#license)
+
+##  Overview
+
+The Decentralized AI Model Trust Registry is a blockchain-based solution that addresses the critical need for trust and verification in AI model deployment. It creates a transparent, decentralized ecosystem where:
+
+- **Model Owners** can register their AI models and request verification
+- **Authorized Validators** can verify model quality and assign trust scores
+- **Users** can query model trust metrics before utilizing AI services
+
+##  Features
+### Core Capabilities
+- **Model Registration**: Secure registration of AI models with metadata and content hashing
+- **Verification Workflow**: Complete verification process from request to completion
+- **Trust Scoring**: Dynamic trust score calculation based on verification results
+- **Validator Network**: Authorized validator system with performance tracking
+- **Payment Integration**: Built-in payment system for verification services
+- **Reputation System**: Comprehensive reputation tracking for all participants
+
+### Key Benefits
+- **Transparency**: All verification activities are recorded on-chain
+- **Decentralization**: No single point of failure or control
+- **Quality Assurance**: Systematic verification by authorized experts
+- **Economic Incentives**: Fair compensation for validators
+- **Fraud Prevention**: Cryptographic hashes prevent model tampering
+
+##  Architecture
+### Smart Contract Components
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    AI Model Trust Registry                       │
+├─────────────────────────────────────────────────────────────────┤
+│  Core Functions          │  Administrative Functions            │
+│  ├─ Model Registration   │  ├─ Validator Authorization         │
+│  ├─ Verification Request │  ├─ Fee Management                  │
+│  ├─ Validator Assignment │  └─ Registry Administration         │
+│  └─ Result Finalization  │                                     │
+├─────────────────────────────────────────────────────────────────┤
+│  Data Layer                                                     │
+│  ├─ AI Models Registry   ├─ Verification Requests              │
+│  ├─ Validator Network    ├─ Performance Metrics                │
+│  └─ Owner Statistics     └─ Model-Verification Associations    │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+##  Getting Started
+### Prerequisites
+- Stacks wallet (Hiro Wallet, Xverse, etc.)
+- STX tokens for transaction fees and verification payments
+- Basic understanding of blockchain transactions
+
+### Deployment
+1. Deploy the contract to Stacks testnet/mainnet
+2. Initialize with administrator account
+3. Add authorized validators
+4. Set verification service fees
+
+### For Model Owners
+1. Prepare your AI model metadata
+2. Generate model content hash
+3. Register your model using `register-new-ai-model`
+4. Request verification with `submit-model-verification-request`
+
+### For Validators
+1. Get authorized by the registry administrator
+2. Monitor for pending verification requests
+3. Assign yourself to requests with `assign-validator-to-verification-request`
+4. Complete verification with `finalize-verification-with-results`
+
+##  Core Functions
+### Model Registration
+```clarity
+(register-new-ai-model 
+  (model-content-hash (buff 32))
+  (model-display-name (string-ascii 64))
+  (model-technical-description (string-utf8 256))
+  (model-version-identifier (string-ascii 16)))
+```
+Registers a new AI model in the trust registry with comprehensive metadata.
+
+### Verification Request
+```clarity
+(submit-model-verification-request
+  (target-model-identifier uint)
+  (verification-methodology (string-ascii 32)))
+```
+Submits a verification request with payment for a registered AI model.
+
+### Validator Assignment
+```clarity
+(assign-validator-to-verification-request 
+  (target-verification-identifier uint))
+```
+Allows authorized validators to self-assign to pending verification requests.
+
+### Verification Completion
+```clarity
+(finalize-verification-with-results
+  (target-verification-identifier uint)
+  (verification-result-hash (buff 32))
+  (assigned-quality-score uint))
+```
+Completes the verification process with results and quality scoring.
+
+##  Data Structures
+### AI Model Structure
+- `model-owner-address`: Owner's principal address
+- `model-content-hash`: Cryptographic hash of model content
+- `model-display-name`: Human-readable model name
+- `model-technical-description`: Technical specifications
+- `model-version-identifier`: Version string
+- `calculated-trust-score`: Current trust score (0-100)
+- `total-verification-attempts`: Number of verifications
+- `is-currently-active`: Model status flag
+
+### Verification Request Structure
+- `target-model-identifier`: Model being verified
+- `verification-requester-address`: Requester's address
+- `assigned-validator-address`: Assigned validator
+- `current-request-status`: Request status
+- `verification-methodology`: Verification approach
+- `assigned-quality-score`: Final quality score
+- `verification-cost-paid`: Payment amount
+
+### Validator Performance Metrics
+- `total-verifications-completed`: Total verifications done
+- `successful-verifications-count`: Successful verifications
+- `validator-reliability-score`: Reliability percentage
+- `last-verification-activity`: Last activity timestamp
+
+##  Usage Examples
+### Register an AI Model
+```clarity
+;; Register a new language model
+(contract-call? .ai-registry register-new-ai-model
+  0x1234567890abcdef1234567890abcdef12345678  ;; model hash
+  "GPT-Custom-v1.0"                           ;; display name
+  u"Advanced language model for code generation with fine-tuned parameters for software development tasks"  ;; description
+  "v1.0.2"                                    ;; version
+)
+```
+
+### Request Model Verification
+```clarity
+;; Request verification for model ID 1
+(contract-call? .ai-registry submit-model-verification-request
+  u1                    ;; model identifier
+  "comprehensive-test"  ;; verification methodology
+)
+```
+
+### Complete Verification (Validator)
+```clarity
+;; Complete verification with results
+(contract-call? .ai-registry finalize-verification-with-results
+  u1                                          ;; verification ID
+  0xabcdef1234567890abcdef1234567890abcdef    ;; result hash
+  u85                                         ;; quality score (0-100)
+)
+```
+
+##  Administrative Functions
+
+### Add Validator
+```clarity
+(authorize-new-validator 
+  'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7  ;; validator address
+  "machine-learning")                          ;; specialization
+```
+
+### Update Verification Fee
+```clarity
+(update-verification-service-fee u2000000)  ;; 2 STX in microSTX
+```
+
+### Transfer Administration
+```clarity
+(transfer-registry-administration 'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+```
+
+##  Read-Only Functions
+### Query Model Details
+```clarity
+(get-registered-model-details u1)  ;; Get model with ID 1
+```
+
+### Check Validator Status
+```clarity
+(get-validator-authorization-status 'SP2J6ZY48GV1EZ5V2V5RB9MP66SW86PYKKNRV9EJ7)
+```
+
+### Get Registry Statistics
+```clarity
+(get-total-registered-models)        ;; Total models registered
+(get-total-completed-verifications)  ;; Total verifications completed
+(get-current-verification-fee)       ;; Current fee amount
+```
+
+##  Error Codes
+
+| Code | Error | Description |
+|------|-------|-------------|
+| u100 | ERR-UNAUTHORIZED-ACCESS | Caller not authorized for this action |
+| u101 | ERR-AI-MODEL-NOT-FOUND | Specified AI model doesn't exist |
+| u102 | ERR-VERIFICATION-REQUEST-NOT-FOUND | Verification request not found |
+| u103 | ERR-INVALID-VERIFICATION-STATUS | Invalid verification status for operation |
+| u104 | ERR-INSUFFICIENT-PAYMENT-AMOUNT | Payment amount insufficient |
+| u105 | ERR-VALIDATOR-NOT-AUTHORIZED | Validator not in authorized network |
+| u106 | ERR-AI-MODEL-ALREADY-REGISTERED | Model already exists in registry |
+| u107 | ERR-VERIFICATION-SCORE-OUT-OF-RANGE | Score must be between 0-100 |
+| u108 | ERR-VALIDATOR-ALREADY-ASSIGNED | Request already has assigned validator |
+| u109 | ERR-INVALID-MODEL-PARAMETERS | Invalid or empty model parameters |
+| u110 | ERR-PAYMENT-TRANSFER-FAILED | STX transfer failed |
+
+##  Testing
+### Test Scenarios
+1. **Model Registration**: Test with valid/invalid parameters
+2. **Verification Flow**: Complete end-to-end verification process
+3. **Payment Processing**: Verify STX transfers work correctly
+4. **Authorization**: Test admin and validator permissions
+5. **Error Handling**: Verify all error conditions
+
+### Recommended Test Cases
+```clarity
+;; Test model registration with empty parameters
+(expect-err ERR-INVALID-MODEL-PARAMETERS 
+  (register-new-ai-model 0x "" "" ""))
+
+;; Test unauthorized validator assignment
+(expect-err ERR-VALIDATOR-NOT-AUTHORIZED 
+  (assign-validator-to-verification-request u1))
+
+;; Test score out of range
+(expect-err ERR-VERIFICATION-SCORE-OUT-OF-RANGE 
+  (finalize-verification-with-results u1 0x1234 u101))
+```
+
+##  Economic Model
+### Verification Fees
+- **Default Fee**: 1 STX (1,000,000 microSTX)
+- **Payment Flow**: Requester → Contract → Validator (on completion)
+- **Refund Policy**: Full refund if verification is declined
+
+### Incentive Structure
+- **Validators**: Earn fees for completed verifications
+- **Model Owners**: Build trust and reputation
+- **Users**: Access verified, trustworthy AI models
+
+##  Security Considerations
+
+### Built-in Protections
+- **Access Control**: Role-based permissions for all sensitive operations
+- **Payment Security**: Escrow system prevents payment loss
+- **Data Integrity**: Content hashing prevents model tampering
+- **Validator Accountability**: Performance tracking and reputation system
+
+### Best Practices
+- Regularly rotate administrator keys
+- Monitor validator performance metrics
+- Implement additional off-chain verification for critical models
+- Use multi-signature wallets for high-value operations
+
+##  Roadmap
+
+### Phase 1 (Current)
+-  Core registry functionality
+-  Validator network system
+-  Basic verification workflow
+
+### Phase 2 (Planned)
+-  Advanced scoring algorithms
+-  Multi-validator consensus
+-  Automated verification triggers
+
+### Phase 3 (Future)
+-  Cross-chain compatibility
+-  AI model marketplace integration
+-  Governance token implementation
